@@ -4,6 +4,7 @@ import hoveSort from "./hove-logo-sort.png";
 import hoveHvit from "./hove-logo-hvit.png";
 import ProsjektPlanlegger from "./components/ProsjektPlanlegger";
 import ProsjektKortid from "./pages/ProsjektKortid";
+import { UpdateBanner, type UpdateInfo } from "./components/UpdateBanner";
 
 const np = () => (window as any).nordplanner;
 type Prosjekt = { id: string; navn: string; fil?: string };
@@ -19,6 +20,20 @@ export function App() {
   const [fane, setFane] = useState<"plan" | "kortid">((new URLSearchParams(window.location.search).get("fane") as any) || "plan");
   const [nyNavn, setNyNavn] = useState<string | null>(new URLSearchParams(window.location.search).get("ny") ? "Nytt prosjekt" : null);
   const [travel, setTravel] = useState("");
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [updProgress, setUpdProgress] = useState<number | null>(null);
+  useEffect(() => { const n = np(); if (!n?.update) return; n.update.onAvailable((i: UpdateInfo) => setUpdate(i)); n.update.onProgress((pr: number) => setUpdProgress(pr)); }, []);
+  const installUpdate = async () => {
+    setUpdProgress(0);
+    try { const r = await np().update.install();
+      if (r?.how === "opened") alert("Installasjonen er startet. Følg veiledningen, og start NordPlanner på nytt etterpå.");
+      else if (r?.how === "appimage") alert("Den nye versjonen ligger i Nedlastinger. Start den derfra.");
+      else if (r?.file) alert("Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere.");
+      setUpdate(null);
+    } catch { alert("Kunne ikke laste ned oppdateringen."); }
+    setUpdProgress(null);
+  };
+  const updateBanner = update ? <UpdateBanner info={update} progress={updProgress} onInstall={installUpdate} onLater={() => setUpdate(null)} onSkip={() => { np().update.skip(update.version); setUpdate(null); }} /> : null;
   const last = () => np()?.liste().then((l: Prosjekt[]) => setListe(l || []));
   useEffect(() => { last(); const o = new URLSearchParams(window.location.search).get("open"); if (o) np()?.liste().then((l: Prosjekt[]) => { const p = (l || []).find((x) => x.id === o); if (p) setValgt(p); }); }, []);
 
@@ -43,6 +58,7 @@ export function App() {
       <div className="np-innhold">
         {fane === "plan" ? <ProsjektPlanlegger prosjektId={valgt.id} /> : <ProsjektKortid prosjektId={valgt.id} />}
       </div>
+      {updateBanner}
     </div>
   );
 
@@ -73,6 +89,7 @@ export function App() {
           </div>
         </div>
       )}
+      {updateBanner}
       <div className="start-bunn"><span>Utviklet av</span><img src={tema === "light" ? hoveSort : hoveHvit} className="hove-logo" alt="Høve Automasjon & Design" /></div>
 
       {nyNavn !== null && (

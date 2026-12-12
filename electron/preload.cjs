@@ -8,4 +8,11 @@ contextBridge.exposeInMainWorld("nordplanner", {
   liste: () => ipcRenderer.invoke("np-liste"),
   profil: () => ipcRenderer.invoke("np-profil"),
   settProfil: (p) => ipcRenderer.invoke("np-sett-profil", p),
+  update: {
+    check: (manual) => ipcRenderer.invoke("update.check", manual),
+    install: () => ipcRenderer.invoke("update.install"),
+    skip: (v) => ipcRenderer.invoke("update.skip", v),
+    onAvailable: (cb) => ipcRenderer.on("update", (_e, i) => cb(i)),
+    onProgress: (cb) => ipcRenderer.on("update-progress", (_e, p) => cb(p)),
+  },
 });

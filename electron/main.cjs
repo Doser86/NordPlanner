@@ -2,6 +2,12 @@ const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const local = require("./local.cjs");
+const updater = require("./updater.cjs");
+let mainWin = null;
+
+ipcMain.handle("update.check", async (_e, manual) => { try { const u = await updater.check(); if (u && (manual || local.profil().updateSkip !== u.version)) return u; } catch (e) { console.log("update-check", e.message); } return null; });
+ipcMain.handle("update.install", () => updater.install((p) => mainWin && mainWin.webContents.send("update-progress", p)));
+ipcMain.handle("update.skip", (_e, v) => { local.settProfil({ updateSkip: v }); return true; });
 
 ipcMain.handle("np-api", async (_e, req) => {
   try { return await local.rut(req.method || "GET", req.path, req.body); }
@@ -42,6 +48,10 @@ function lagVindu() {
     try { const img = await w.webContents.capturePage(); fs.writeFileSync(process.env.NORDPLANNER_SHOT, img.toPNG()); console.log("SHOT-OK"); } catch (e) { console.log("shot-feil", e.message); }
     app.quit();
   }, Number(process.env.NORDPLANNER_SHOT_MS || 4000));
+  mainWin = w;
+  const sjekk = () => updater.check().then((u) => { if (u && local.profil().updateSkip !== u.version) w.webContents.send("update", u); }).catch((e) => console.log("upd", e.message));
+  if (process.env.NORDPLANNER_UPDATE_URL) setTimeout(sjekk, 800);
+  else if (!process.env.NORDPLANNER_SHOT && !process.env.NORDPLANNER_NOUPDATE) { setTimeout(sjekk, 8000); setInterval(sjekk, 6 * 3600 * 1000); }
   return w;
 }
 app.whenReady().then(() => {

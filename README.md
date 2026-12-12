@@ -42,6 +42,10 @@ Get the latest build from **[Releases](../../releases/latest)**:
 sudo apt install ~/Downloads/nordplanner_<version>_amd64.deb
 ```
 
+## For MTN-reg customers
+
+NordPlanner works fully standalone and offline. If you are a customer of the **MTN-reg** portal, NordPlanner can connect to your portal account and sync schedules between the app and the portal — plan offline in NordPlanner, and keep it in step with MTN-reg.
+
 ## Build from source
 
 ```
