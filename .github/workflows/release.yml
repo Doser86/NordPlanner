@@ -1,11 +1,15 @@
 name: Release
+# Bygger NordPlanner for Windows, Mac og Linux og legger filene i det OFFENTLIGE
+# nedlastings-repoet. Kildekoden her forblir privat. Krever hemmeligheten NEDLASTING_TOKEN
+# (en Personal Access Token med tilgang til Doser86/NordPlanner-nedlasting).
 on:
   push:
     branches: [release]
-    tags: ['v*']
   workflow_dispatch:
+env:
+  NEDLASTING_REPO: Doser86/NordPlanner-nedlasting
 jobs:
-  release:
+  build:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -17,9 +21,25 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx electron-builder --publish never
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
+          name: bygg-${{ matrix.os }}
+          path: |
+            release/*.deb
+            release/*.AppImage
+            release/*.exe
+            release/*.dmg
+  publiser:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: filer, merge-multiple: true }
+      - name: Publiser til nedlastings-repoet
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.NEDLASTING_REPO }}
+          token: ${{ secrets.NEDLASTING_TOKEN }}
           tag_name: v${{ github.run_number }}
-          files: release/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: NordPlanner ${{ github.run_number }}
+          files: filer/*
