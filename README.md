@@ -8,6 +8,9 @@
 
 Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Developed by **Høve Automasjon & Design**.
 
+![NordPlanner](docs/screenshots/planner.png)
+
+> Screenshots use example data only — names, companies and projects are fictional.
 
 ## Features
 
@@ -21,7 +24,8 @@ Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Develope
 - Light and dark theme
 - Everything stored locally in `.nplan` files
 
-
+![Three-week plan](docs/screenshots/three-week-plan.png)
+![Resources](docs/screenshots/resources.png)
 
 ## Download
 

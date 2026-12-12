@@ -1,6 +1,6 @@
 {
   "name": "nordplanner",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "NordPlanner – fremdriftsplanlegging offline (planlegger, 3-ukers plan, MS Project import/eksport)",
   "author": "Doser86 <Doser86@users.noreply.github.com>",
   "license": "MIT",

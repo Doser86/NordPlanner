@@ -15,7 +15,7 @@ const ORDBOK = ordbokRaw as unknown as Record<string, [string, string, string]>;
 const EKSTRA = ekstraRaw as Record<string, Record<string, string>>;
 const ORDBOK_IDX: Partial<Record<SprakKode, number>> = { "en-GB": 0, "en-US": 0, de: 1, pl: 2 };
 
-function slaOpp(norsk: string, kode: SprakKode): string | undefined {
+function slaOppDirekte(norsk: string, kode: SprakKode): string | undefined {
   const e = EKSTRA[norsk];
   if (e) {
     if (e[kode]) return e[kode];
@@ -27,6 +27,28 @@ function slaOpp(norsk: string, kode: SprakKode): string | undefined {
     if (a && a[i]) return a[i];
   }
   return undefined;
+}
+
+// Ledende emoji/piler/symboler og etterfølgende kolon/mellomrom er ofte med i
+// samme tekstnode som etiketten (f.eks. "📐 Planlegger", "← Prosjekter", "Slutt: ").
+// Vi slår opp kjernen og setter prefiks/suffiks tilbake rundt oversettelsen.
+const PRE = /^([\s+＋↑↓←→▶◀»«·•←-⇿⌀-➿⬀-⯿\u{1F000}-\u{1FAFF}☀-⛿]+)/u;
+const POST = /((?:[\s:：·…]+)|(?:\s*\(\d+\)))$/u;
+
+const UKE: Partial<Record<SprakKode, string>> = { "en-GB": "Week", "en-US": "Week", sv: "Vecka", da: "Uge", de: "Woche", pl: "Tydzień" };
+
+function slaOpp(norsk: string, kode: SprakKode): string | undefined {
+  const direkte = slaOppDirekte(norsk, kode);
+  if (direkte != null) return direkte;
+  const uke = norsk.match(/^Uke (\d+)$/);
+  if (uke && UKE[kode]) return `${UKE[kode]} ${uke[1]}`;
+  const pre = (norsk.match(PRE)?.[1]) ?? "";
+  const post = (norsk.match(POST)?.[1]) ?? "";
+  if (!pre && !post) return undefined;
+  const kjerne = norsk.slice(pre.length, norsk.length - post.length);
+  if (kjerne.length < 2) return undefined;
+  const over = slaOppDirekte(kjerne, kode);
+  return over != null ? pre + over + post : undefined;
 }
 
 const originalTekst = new WeakMap<Text, string>();

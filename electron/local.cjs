@@ -238,18 +238,18 @@ module.exports = {
     lagre(p); return { id: p.id, navn: p.navn, fil: p._fil, aktiviteter: ut.data.aktiviteter.length };
   },
   seedDemo: () => {
-    const p = nyttProsjekt("Demo: Enebolig Engelsvik");
-    p.planer.push({ id: nyId(), navn: "Hovedfremdrift", basis: null, revisjon: 0, endret: naa(), endretAv: null, opprettet: naa(),
+    const p = nyttProsjekt("Demo project (example data)");
+    p.planer.push({ id: nyId(), navn: "Main schedule", basis: null, revisjon: 0, endret: naa(), endretAv: null, opprettet: naa(),
       data: { prosjektStart: "2026-01-05", fridager: [], nesteUid: 6, aktiviteter: [
-        { uid: 1, navn: "Grunn og fundament", niva: 0, varighet: 8, forgjengere: [], ferdig: 100, firma: "Graving AS" },
-        { uid: 2, navn: "Betong og mur", niva: 0, varighet: 10, forgjengere: [{ uid: 1, type: "FS", lag: 0 }], ferdig: 40, firma: "Mur AS" },
-        { uid: 3, navn: "Tømrer: reisverk", niva: 0, varighet: 12, forgjengere: [{ uid: 2, type: "SS", lag: 3 }], ferdig: 0, firma: "Bygg AS" },
-        { uid: 4, navn: "Tak og tett hus", niva: 0, varighet: 6, forgjengere: [{ uid: 3, type: "FS", lag: 0 }], ferdig: 0, firma: "Bygg AS" },
-        { uid: 5, navn: "Overlevering", niva: 0, varighet: 0, forgjengere: [{ uid: 4, type: "FS", lag: 0 }], ferdig: 0 },
+        { uid: 1, navn: "Foundation and footing", niva: 0, varighet: 8, forgjengere: [], ferdig: 100, firma: "Example Groundworks Ltd" },
+        { uid: 2, navn: "Concrete and masonry", niva: 0, varighet: 10, forgjengere: [{ uid: 1, type: "FS", lag: 0 }], ferdig: 40, firma: "Example Masonry Ltd" },
+        { uid: 3, navn: "Carpentry: framing", niva: 0, varighet: 12, forgjengere: [{ uid: 2, type: "SS", lag: 3 }], ferdig: 0, firma: "Example Build Ltd" },
+        { uid: 4, navn: "Roof and weatherproofing", niva: 0, varighet: 6, forgjengere: [{ uid: 3, type: "FS", lag: 0 }], ferdig: 0, firma: "Example Build Ltd" },
+        { uid: 5, navn: "Handover", niva: 0, varighet: 0, forgjengere: [{ uid: 4, type: "FS", lag: 0 }], ferdig: 0 },
       ], ressurser: [
-        { uid: 1, navn: "Tømrer Ola", type: "arbeid", maks: 100, sats: 650, gruppe: "Bygg AS", tilgj: { stilling: 100, turnus: null, fravaer: [{ fra: "2026-01-19", til: "2026-01-23", type: "ferie" }] } },
-        { uid: 2, navn: "Tømrer Per", type: "arbeid", maks: 100, sats: 620, gruppe: "Bygg AS", tilgj: { stilling: 100, turnus: null, fravaer: [] } },
-        { uid: 3, navn: "Gravemaskin", type: "arbeid", maks: 100, sats: 1200, gruppe: "Graving AS", tilgj: null },
+        { uid: 1, navn: "Carpenter 1", type: "arbeid", maks: 100, sats: 650, gruppe: "Example Build Ltd", tilgj: { stilling: 100, turnus: null, fravaer: [{ fra: "2026-01-19", til: "2026-01-23", type: "ferie" }] } },
+        { uid: 2, navn: "Carpenter 2", type: "arbeid", maks: 100, sats: 620, gruppe: "Example Build Ltd", tilgj: { stilling: 100, turnus: null, fravaer: [] } },
+        { uid: 3, navn: "Excavator", type: "arbeid", maks: 100, sats: 1200, gruppe: "Example Groundworks Ltd", tilgj: null },
       ], nesteRessurs: 4 } });
       p.planer[p.planer.length - 1].data.aktiviteter[2].tildelinger = [{ ressurs: 1, enheter: 100 }, { ressurs: 2, enheter: 100 }];
       p.planer[p.planer.length - 1].data.aktiviteter[0].tildelinger = [{ ressurs: 3, enheter: 100 }];
