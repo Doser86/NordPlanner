@@ -1,31 +1,55 @@
+<p align="center">
+  <img src="docs/screenshots/start.png" alt="NordPlanner" width="760">
+</p>
+
 # NordPlanner
 
-**Your schedule. Offline.** Fremdriftsplanlegging på MS Project-nivå – helt uten nett. Planene dine er dine egne filer (`.nplan`).
+**Your schedule. Offline.** Construction progress planning at MS Project level — completely offline. Your plans are your own files (`.nplan`). No login, no server.
 
-Del av Nord-familien: **Nordmail**, **NordPDF**, **NordPlanner**. Utviklet av Høve Automasjon & Design.
+Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Developed by **Høve Automasjon & Design**.
 
-## Funksjoner
-- Full fremdriftsplanlegger: tabell + Gantt, bånd som MS Project (Fil/Oppgave/Ressurs/Rapport/Prosjekt/Visning/Format)
-- Avhengigheter FS/SS/FF/SF med forsinkelse, begrensninger, frister, milepæler
-- Kritisk linje, fri slakk, ressursutjevning, basisplan, % fullført, faktiske datoer
-- Ressurser med arbeidstid/turnus/fravær, ressursark, ressursbruk og overbelastning, kostnad
-- Visninger: Gantt, tidslinje, kalender, ressurser, rapporter, samtidighet
-- **3-ukers plan** (kortidsplan) med seksjoner, firmafarger, antall uker, angre/gjør om, A3-utskrift, «hent fra hovedfremdrift»
-- Import/eksport **MS Project XML**; import av .mpp/.mpx/.xer når Java/MPXJ er lagt inn
-- Lyst og mørkt tema
-- Alt lagres lokalt i `.nplan`-filer – ingen innlogging, ingen server
+![Planner](docs/screenshots/planner.png)
 
-## Last ned
-Hent nyeste `.deb` eller `.AppImage` (Linux), `.exe` (Windows) eller `.dmg` (Mac) fra **[Releases](https://github.com/Doser86/NordPlanner/releases/latest)**.
+## Features
 
-**Zorin / Ubuntu:** `sudo apt install ~/Nedlastinger/nordplanner_<versjon>_amd64.deb`
+- Full progress planner: table + Gantt, an MS Project-style ribbon (File / Task / Resource / Report / Project / View / Format)
+- Dependencies FS/SS/FF/SF with lead/lag, constraints, deadlines, milestones
+- Critical path, free slack, resource levelling, baseline, % complete, actual dates
+- Resources with working time / rotation / absence, resource sheet, resource usage and overallocation, cost
+- Views: Gantt, timeline, calendar, resources, reports, concurrency
+- **Three-week plan** (look-ahead) with sections, company colours, week count, undo/redo, A3 printing, "pull from master schedule"
+- Import / export **MS Project XML**; `.mpp` / `.mpx` / `.xer` import when Java/MPXJ is installed
+- Light and dark theme
+- Everything stored locally in `.nplan` files
 
-## Bygg fra kilde
+![Three-week plan](docs/screenshots/three-week-plan.png)
+
+![Resources](docs/screenshots/resources.png)
+
+## Download
+
+Get the latest build from **[Releases](../../releases/latest)**:
+
+| Platform | File |
+|----------|------|
+| Linux (Zorin / Ubuntu / Debian) | `.deb` |
+| Linux (portable) | `.AppImage` |
+| Windows | `.exe` |
+| macOS | `.dmg` |
+
+**Zorin / Ubuntu:**
+```
+sudo apt install ~/Downloads/nordplanner_<version>_amd64.deb
+```
+
+## Build from source
+
 ```
 npm install
 npm run build
 npx electron-builder --linux deb
 ```
 
-## Lisens
-[MIT](LICENSE) – © 2026 Høve Automasjon & Design
+## License
+
+[MIT](LICENSE) — © 2026 Høve Automasjon & Design
