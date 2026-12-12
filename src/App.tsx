@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react";
+import logo from "./logo.png";
+import hoveSort from "./hove-logo-sort.png";
+import hoveHvit from "./hove-logo-hvit.png";
+import ProsjektPlanlegger from "./components/ProsjektPlanlegger";
+import ProsjektKortid from "./pages/ProsjektKortid";
+
+const np = () => (window as any).nordplanner;
+type Prosjekt = { id: string; navn: string; fil?: string };
+function hentTema() { return (document.documentElement.dataset.theme || localStorage.getItem("nordplanner.tema") || "light") as "light" | "dark"; }
+
+export function App() {
+  const [tema, setTema] = useState<"light" | "dark">(hentTema());
+  const byttTema = () => { const ny = tema === "light" ? "dark" : "light"; localStorage.setItem("nordplanner.tema", ny); document.documentElement.dataset.theme = ny; setTema(ny); };
+  const temaKnapp = <button className="np-knapp" title="Bytt tema" onClick={byttTema}>{tema === "light" ? "☽ Mørkt" : "☀ Lyst"}</button>;
+
+  const [liste, setListe] = useState<Prosjekt[]>([]);
+  const [valgt, setValgt] = useState<Prosjekt | null>(null);
+  const [fane, setFane] = useState<"plan" | "kortid">((new URLSearchParams(window.location.search).get("fane") as any) || "plan");
+  const [nyNavn, setNyNavn] = useState<string | null>(new URLSearchParams(window.location.search).get("ny") ? "Nytt prosjekt" : null);
+  const [travel, setTravel] = useState("");
+  const last = () => np()?.liste().then((l: Prosjekt[]) => setListe(l || []));
+  useEffect(() => { last(); const o = new URLSearchParams(window.location.search).get("open"); if (o) np()?.liste().then((l: Prosjekt[]) => { const p = (l || []).find((x) => x.id === o); if (p) setValgt(p); }); }, []);
+
+  const lagProsjekt = async (navn: string) => { setNyNavn(null); const p = await np().nyttProsjekt(navn.trim() || "Nytt prosjekt"); if (p && p.id) setValgt(p); };
+  const aapneFil = async () => { const p = await np().aapne(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); };
+  const importer = async () => { setTravel("Leser fila ..."); try { const p = await np().importerFil(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); } finally { setTravel(""); } };
+
+  if (!np()) return <div className="start-side"><p>NordPlanner må kjøre som skrivebordsprogram.</p></div>;
+
+  if (valgt) return (
+    <div className="np-skall">
+      <div className="np-topp">
+        <button className="np-knapp" onClick={() => { setValgt(null); setFane("plan"); last(); }}>← Prosjekter</button>
+        <img src={logo} alt="" /><b>{valgt.navn}</b>
+        <div className="np-faner">
+          <button className={fane === "plan" ? "aktiv" : ""} onClick={() => setFane("plan")}>📐 Planlegger</button>
+          <button className={fane === "kortid" ? "aktiv" : ""} onClick={() => setFane("kortid")}>🗓 3-ukers plan</button>
+        </div>
+        <span className="np-rom" />
+        {temaKnapp}<small>NordPlanner v0.2</small>
+      </div>
+      <div className="np-innhold">
+        {fane === "plan" ? <ProsjektPlanlegger prosjektId={valgt.id} /> : <ProsjektKortid prosjektId={valgt.id} />}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="start-side">
+      <div className="start-topp"><span className="np-rom" />{temaKnapp}</div>
+      <div className="start-hero">
+        <img src={logo} alt="" className="start-logo" />
+        <h1>NordPlanner</h1>
+        <p className="start-under">Fremdriftsplanlegging som MS Project - helt offline. Planene dine er dine egne filer.</p>
+        <div className="start-knapper">
+          <button className="primary" onClick={() => setNyNavn("Nytt prosjekt")}>+ Nytt prosjekt</button>
+          <button className="sekundaer" onClick={aapneFil}>📂 Åpne .nplan</button>
+          <button className="sekundaer" onClick={importer}>⬇ Importer fra MS Project</button>
+        </div>
+        {travel && <p className="start-travel">{travel}</p>}
+        <p className="start-hint">MS Project / Primavera: eksporter planen til XML og velg den her. (.mpp/.xer kommer når Java/MPXJ er lagt inn.)</p>
+      </div>
+      {liste.length > 0 && (
+        <div className="start-liste">
+          <h2>Siste prosjekter</h2>
+          <div className="start-rutenett">
+            {liste.map((p) => (
+              <button key={p.id} className="start-kort" onClick={() => setValgt(p)}>
+                <span className="start-kort-tekst"><b>{p.navn}</b><small>{p.fil}</small></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="start-bunn"><span>Utviklet av</span><img src={tema === "light" ? hoveSort : hoveHvit} className="hove-logo" alt="Høve Automasjon & Design" /></div>
+
+      {nyNavn !== null && (
+        <div className="np-overlegg" onClick={() => setNyNavn(null)}>
+          <form className="np-dialog" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); lagProsjekt(nyNavn); }}>
+            <h3>Nytt prosjekt</h3>
+            <label>Navn på prosjektet
+              <input autoFocus value={nyNavn} onChange={(e) => setNyNavn(e.target.value)} />
+            </label>
+            <div className="np-dialog-knapper">
+              <button type="submit" className="primary">Lag prosjekt</button>
+              <button type="button" className="sekundaer" onClick={() => setNyNavn(null)}>Avbryt</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

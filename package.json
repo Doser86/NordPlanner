@@ -1,0 +1,54 @@
+{
+  "name": "nordplanner",
+  "version": "0.3.0",
+  "description": "NordPlanner – fremdriftsplanlegging offline (planlegger, 3-ukers plan, MS Project import/eksport)",
+  "author": "Doser86 <Doser86@users.noreply.github.com>",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "build": {
+    "appId": "com.hoveautomasjon.nordplanner",
+    "productName": "NordPlanner",
+    "files": [
+      "dist/**",
+      "electron/**"
+    ],
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "Office",
+      "maintainer": "Doser86 <Doser86@users.noreply.github.com>",
+      "icon": "build/icons"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "homepage": "https://github.com/Doser86/NordPlanner",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Doser86/NordPlanner.git"
+  }
+}
