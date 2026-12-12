@@ -15,4 +15,12 @@ contextBridge.exposeInMainWorld("nordplanner", {
     onAvailable: (cb) => ipcRenderer.on("update", (_e, i) => cb(i)),
     onProgress: (cb) => ipcRenderer.on("update-progress", (_e, p) => cb(p)),
   },
+  mtn: {
+    status: () => ipcRenderer.invoke("mtn.status"),
+    login: () => ipcRenderer.invoke("mtn.login"),
+    logout: () => ipcRenderer.invoke("mtn.logout"),
+    projects: () => ipcRenderer.invoke("mtn.projects"),
+    pull: (pid) => ipcRenderer.invoke("mtn.pull", pid),
+    push: (localId, pid) => ipcRenderer.invoke("mtn.push", localId, pid),
+  },
 });

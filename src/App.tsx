@@ -5,6 +5,7 @@ import hoveHvit from "./hove-logo-hvit.png";
 import ProsjektPlanlegger from "./components/ProsjektPlanlegger";
 import ProsjektKortid from "./pages/ProsjektKortid";
 import { UpdateBanner, type UpdateInfo } from "./components/UpdateBanner";
+import { MtnDialog } from "./components/MtnDialog";
 
 const np = () => (window as any).nordplanner;
 type Prosjekt = { id: string; navn: string; fil?: string };
@@ -20,6 +21,7 @@ export function App() {
   const [fane, setFane] = useState<"plan" | "kortid">((new URLSearchParams(window.location.search).get("fane") as any) || "plan");
   const [nyNavn, setNyNavn] = useState<string | null>(new URLSearchParams(window.location.search).get("ny") ? "Nytt prosjekt" : null);
   const [travel, setTravel] = useState("");
+  const [mtn, setMtn] = useState<null | { mode: "pull" | "push"; localId?: string }>(new URLSearchParams(window.location.search).get("mtn") ? { mode: "pull" } : null);
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [updProgress, setUpdProgress] = useState<number | null>(null);
   useEffect(() => { const n = np(); if (!n?.update) return; n.update.onAvailable((i: UpdateInfo) => setUpdate(i)); n.update.onProgress((pr: number) => setUpdProgress(pr)); }, []);
@@ -33,6 +35,7 @@ export function App() {
     } catch { alert("Kunne ikke laste ned oppdateringen."); }
     setUpdProgress(null);
   };
+  const mtnDialog = mtn ? <MtnDialog mode={mtn.mode} localId={mtn.localId} onClose={() => setMtn(null)} onOpened={(pr) => { setMtn(null); last(); setValgt(pr); }} /> : null;
   const updateBanner = update ? <UpdateBanner info={update} progress={updProgress} onInstall={installUpdate} onLater={() => setUpdate(null)} onSkip={() => { np().update.skip(update.version); setUpdate(null); }} /> : null;
   const last = () => np()?.liste().then((l: Prosjekt[]) => setListe(l || []));
   useEffect(() => { last(); const o = new URLSearchParams(window.location.search).get("open"); if (o) np()?.liste().then((l: Prosjekt[]) => { const p = (l || []).find((x) => x.id === o); if (p) setValgt(p); }); }, []);
@@ -53,12 +56,13 @@ export function App() {
           <button className={fane === "kortid" ? "aktiv" : ""} onClick={() => setFane("kortid")}>🗓 3-ukers plan</button>
         </div>
         <span className="np-rom" />
+        <button className="np-knapp" onClick={() => setMtn({ mode: "push", localId: valgt.id })}>↑ MTN-reg</button>
         {temaKnapp}<small>NordPlanner v0.2</small>
       </div>
       <div className="np-innhold">
         {fane === "plan" ? <ProsjektPlanlegger prosjektId={valgt.id} /> : <ProsjektKortid prosjektId={valgt.id} />}
       </div>
-      {updateBanner}
+      {updateBanner}{mtnDialog}
     </div>
   );
 
@@ -73,6 +77,7 @@ export function App() {
           <button className="primary" onClick={() => setNyNavn("Nytt prosjekt")}>+ Nytt prosjekt</button>
           <button className="sekundaer" onClick={aapneFil}>📂 Åpne .nplan</button>
           <button className="sekundaer" onClick={importer}>⬇ Importer fra MS Project</button>
+          <button className="sekundaer" onClick={() => setMtn({ mode: "pull" })}>↓ Hent fra MTN-reg</button>
         </div>
         {travel && <p className="start-travel">{travel}</p>}
         <p className="start-hint">MS Project / Primavera: eksporter planen til XML og velg den her. (.mpp/.xer kommer når Java/MPXJ er lagt inn.)</p>
@@ -89,7 +94,7 @@ export function App() {
           </div>
         </div>
       )}
-      {updateBanner}
+      {updateBanner}{mtnDialog}
       <div className="start-bunn"><span>Utviklet av</span><img src={tema === "light" ? hoveSort : hoveHvit} className="hove-logo" alt="Høve Automasjon & Design" /></div>
 
       {nyNavn !== null && (

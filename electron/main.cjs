@@ -3,7 +3,31 @@ const path = require("node:path");
 const fs = require("node:fs");
 const local = require("./local.cjs");
 const updater = require("./updater.cjs");
+const mtnreg = require("./mtnreg.cjs");
 let mainWin = null;
+
+ipcMain.handle("mtn.status", async () => ({ connected: mtnreg.harToken(), user: mtnreg.harToken() ? await mtnreg.meg() : null, portal: mtnreg.PORTAL }));
+ipcMain.handle("mtn.login", async () => { try { const r = await mtnreg.loggInn(); local.settProfil({ mtnToken: r.token }); return { ok: true, user: await mtnreg.meg() }; } catch (e) { return { feil: String(e.message || e) }; } });
+ipcMain.handle("mtn.logout", () => { mtnreg.settToken(null); local.settProfil({ mtnToken: null }); return true; });
+ipcMain.handle("mtn.projects", async () => { try { return await mtnreg.prosjekter(); } catch (e) { return { feil: String(e.message || e) }; } });
+ipcMain.handle("mtn.pull", async (_e, pid) => {
+  try {
+    const pr = await mtnreg.planer(pid); if (!pr) return { feil: "Fant ikke prosjektet i portalen" };
+    const full = []; for (const pl of pr.planer) { const x = await mtnreg.hentPlan(pl.id); if (x) full.push({ id: x.id, navn: x.navn, data: x.data, basis: x.basis, revisjon: x.revisjon, mtnProsjektId: pid }); }
+    if (!full.length) return { feil: "Prosjektet har ingen planer å hente" };
+    return local.leggInnProsjekt(pr.prosjekt && pr.prosjekt.navn || "MTN-reg-prosjekt", full);
+  } catch (e) { return { feil: String(e.message || e) }; }
+});
+ipcMain.handle("mtn.push", async (_e, localId, pid) => {
+  try {
+    const pls = local.plansFor(localId); let oppdatert = 0, nye = 0;
+    for (const pl of pls) {
+      if (pl.mtnPlanId) { if (await mtnreg.lagrePlan(pl.mtnPlanId, pl.data, pl.navn)) oppdatert++; }
+      else { const nid = await mtnreg.nyPlan(pid, pl.data, pl.navn); if (nid) { nye++; local.settMtnPlanId(pl.id, nid, pid); } }
+    }
+    return { ok: true, oppdatert, nye };
+  } catch (e) { return { feil: String(e.message || e) }; }
+});
 
 ipcMain.handle("update.check", async (_e, manual) => { try { const u = await updater.check(); if (u && (manual || local.profil().updateSkip !== u.version)) return u; } catch (e) { console.log("update-check", e.message); } return null; });
 ipcMain.handle("update.install", () => updater.install((p) => mainWin && mainWin.webContents.send("update-progress", p)));
@@ -40,6 +64,7 @@ function lagVindu() {
   if (process.env.NORDPLANNER_SEED) { try { const sid = local.seedDemo(); if (!process.env.NORDPLANNER_NOOPEN) search = `?open=${sid}`; } catch (e) { console.log("seed-feil", e.message); } }
   if (process.env.NORDPLANNER_FANE) search += (search ? "&" : "?") + "fane=" + process.env.NORDPLANNER_FANE;
   if (process.env.NORDPLANNER_NY) search += (search ? "&" : "?") + "ny=1";
+  if (process.env.NORDPLANNER_MTN) search += (search ? "&" : "?") + "mtn=1";
   if (process.env.NORDPLANNER_PLANVIS) search += (search ? "&" : "?") + "planvis=" + process.env.NORDPLANNER_PLANVIS;
   if (process.env.NORDPLANNER_TEMA) search += (search ? "&" : "?") + "tema=" + process.env.NORDPLANNER_TEMA;
   if (process.env.NORDPLANNER_DEV) w.loadURL(process.env.NORDPLANNER_DEV + search);
@@ -55,6 +80,7 @@ function lagVindu() {
   return w;
 }
 app.whenReady().then(() => {
+  try { mtnreg.settToken(local.profil().mtnToken); } catch {}
   if (process.env.NORDPLANNER_TESTIMPORT) { try { console.log("IMPORTTEST", JSON.stringify(local.importerMsFil(process.env.NORDPLANNER_TESTIMPORT))); } catch (e) { console.log("IMPORTTEST-FEIL", e.message); } app.quit(); return; }
   lagVindu(); app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) lagVindu(); }); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

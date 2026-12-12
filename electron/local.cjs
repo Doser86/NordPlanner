@@ -220,6 +220,13 @@ module.exports = {
   profil: () => lesIndeks().profil,
   settProfil: (pr) => { const ix = lesIndeks(); ix.profil = { ...ix.profil, ...pr }; skrivIndeks(); return ix.profil; },
   filFor: (id) => (lesIndeks().prosjekter.find((p) => p.id === id) || {}).fil || null,
+  leggInnProsjekt: (navn, planerInn) => {
+    const pr = nyttProsjekt(navn || "MTN-reg-prosjekt");
+    for (const pl of (planerInn || [])) pr.planer.push({ id: nyId(), navn: pl.navn || "Fremdriftsplan", data: pl.data, basis: pl.basis || null, revisjon: pl.revisjon || 0, endret: naa(), endretAv: lesIndeks().profil.navn || null, opprettet: naa(), mtnPlanId: pl.id || null, mtnProsjektId: pl.mtnProsjektId || null });
+    lagre(pr); return { id: pr.id, navn: pr.navn, fil: pr._fil };
+  },
+  plansFor: (id) => { const pr = lastProsjekt(id); return pr ? pr.planer.map((pl) => ({ id: pl.id, navn: pl.navn, data: pl.data, mtnPlanId: pl.mtnPlanId || null })) : []; },
+  settMtnPlanId: (lokalPlanId, mtnPlanId, mtnProsjektId) => { for (const rad of lesIndeks().prosjekter) { const pr = lastProsjekt(rad.id); if (!pr) continue; const pl = pr.planer.find((x) => x.id === lokalPlanId); if (pl) { pl.mtnPlanId = mtnPlanId; pl.mtnProsjektId = mtnProsjektId; lagre(pr); return true; } } return false; },
   importerMsFil: (filsti) => {
     const navnFil = path.basename(filsti);
     if (!/\.(xml|pmxml)$/i.test(navnFil)) return { feil: "Binære .mpp/.mpx/.xer kan leses når MPXJ (Java) er lagt inn. Eksporter planen til XML i MS Project («Lagre som» → XML) og velg .xml-fila." };
