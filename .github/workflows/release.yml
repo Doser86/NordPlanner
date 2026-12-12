@@ -1,13 +1,14 @@
 name: Release
-# Bygger NordPlanner for Windows, Mac og Linux og publiserer en release i DETTE repoet.
-# Utløses ved push til grenen "release" (eller manuelt). Trenger ingen ekstra nøkkel.
 on:
   push:
     branches: [release]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
-  release:
+  build:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -18,14 +19,27 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx electron-builder --publish never
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: v0.3.0
-          name: NordPlanner 0.3.0
-          files: |
+          name: dist-${{ matrix.os }}
+          path: |
             release/*.deb
             release/*.AppImage
             release/*.exe
             release/*.dmg
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if-no-files-found: ignore
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.0
+          name: NordPlanner 0.3.0
+          files: dist/*
