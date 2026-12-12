@@ -67,6 +67,7 @@ function lagVindu() {
   if (process.env.NORDPLANNER_MTN) search += (search ? "&" : "?") + "mtn=1";
   if (process.env.NORDPLANNER_PLANVIS) search += (search ? "&" : "?") + "planvis=" + process.env.NORDPLANNER_PLANVIS;
   if (process.env.NORDPLANNER_TEMA) search += (search ? "&" : "?") + "tema=" + process.env.NORDPLANNER_TEMA;
+  if (process.env.NORDPLANNER_SPRAK) search += (search ? "&" : "?") + "sprak=" + process.env.NORDPLANNER_SPRAK;
   if (process.env.NORDPLANNER_DEV) w.loadURL(process.env.NORDPLANNER_DEV + search);
   else w.loadFile(path.join(__dirname, "..", "dist", "index.html"), { search });
   if (process.env.NORDPLANNER_SHOT) setTimeout(async () => {

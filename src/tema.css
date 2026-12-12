@@ -96,3 +96,5 @@ body { margin: 0; color: var(--text); font-family: Inter, system-ui, sans-serif;
 .mtn-bruker { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; }
 .mtn-bruker .ub-link { margin-left: auto; }
 .mtn-liste { max-height: 320px; overflow: auto; }
+
+.np-sprak { padding: 4px 8px; cursor: pointer; }

@@ -6,6 +6,7 @@ import ProsjektPlanlegger from "./components/ProsjektPlanlegger";
 import ProsjektKortid from "./pages/ProsjektKortid";
 import { UpdateBanner, type UpdateInfo } from "./components/UpdateBanner";
 import { MtnDialog } from "./components/MtnDialog";
+import { SPRAK_LISTE, hentSprak, settSprak, useSprak } from "./sprak";
 
 const np = () => (window as any).nordplanner;
 type Prosjekt = { id: string; navn: string; fil?: string };
@@ -15,6 +16,13 @@ export function App() {
   const [tema, setTema] = useState<"light" | "dark">(hentTema());
   const byttTema = () => { const ny = tema === "light" ? "dark" : "light"; localStorage.setItem("nordplanner.tema", ny); document.documentElement.dataset.theme = ny; setTema(ny); };
   const temaKnapp = <button className="np-knapp" title="Bytt tema" onClick={byttTema}>{tema === "light" ? "☽ Mørkt" : "☀ Lyst"}</button>;
+
+  const sprakNaa = useSprak();
+  const sprakVelger = (
+    <select className="np-knapp np-sprak" value={sprakNaa} title="Språk / Language" onChange={(e) => settSprak(e.target.value as any)}>
+      {SPRAK_LISTE.map((s) => <option key={s.kode} value={s.kode}>{s.flagg} {s.navn}</option>)}
+    </select>
+  );
 
   const [liste, setListe] = useState<Prosjekt[]>([]);
   const [valgt, setValgt] = useState<Prosjekt | null>(null);
@@ -57,7 +65,7 @@ export function App() {
         </div>
         <span className="np-rom" />
         <button className="np-knapp" onClick={() => setMtn({ mode: "push", localId: valgt.id })}>↑ MTN-reg</button>
-        {temaKnapp}<small>NordPlanner v0.2</small>
+        {sprakVelger}{temaKnapp}<small>NordPlanner v0.2</small>
       </div>
       <div className="np-innhold">
         {fane === "plan" ? <ProsjektPlanlegger prosjektId={valgt.id} /> : <ProsjektKortid prosjektId={valgt.id} />}
@@ -68,7 +76,7 @@ export function App() {
 
   return (
     <div className="start-side">
-      <div className="start-topp"><span className="np-rom" />{temaKnapp}</div>
+      <div className="start-topp"><span className="np-rom" />{sprakVelger}{temaKnapp}</div>
       <div className="start-hero">
         <img src={logo} alt="" className="start-logo" />
         <h1>NordPlanner</h1>

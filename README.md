@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/start.png" alt="NordPlanner" width="760">
+  <img src="docs/icon.png" alt="NordPlanner" width="96">
 </p>
 
 # NordPlanner
@@ -8,7 +8,6 @@
 
 Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Developed by **Høve Automasjon & Design**.
 
-![Planner](docs/screenshots/planner.png)
 
 ## Features
 
@@ -22,9 +21,7 @@ Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Develope
 - Light and dark theme
 - Everything stored locally in `.nplan` files
 
-![Three-week plan](docs/screenshots/three-week-plan.png)
 
-![Resources](docs/screenshots/resources.png)
 
 ## Download
 

@@ -25,7 +25,7 @@ export const SPRAK_LISTE: { kode: SprakKode; navn: string; flagg: string }[] = [
   { kode: "ar", navn: "العربية", flagg: "🇸🇦" },
   { kode: "ru", navn: "Русский", flagg: "🇷🇺" },
   { kode: "tr", navn: "Türkçe", flagg: "🇹🇷" },
-].filter((s) => ["nb", "en-GB", "de", "pl"].includes(s.kode)).map((s) => (s.kode === "en-GB" ? { ...s, navn: "English" } : s)) as { kode: SprakKode; navn: string; flagg: string }[]; // bare norsk, engelsk, tysk og polsk (13.10.2026)
+].filter((s) => ["nb", "en-GB", "sv", "da", "de", "pl"].includes(s.kode)).map((s) => (s.kode === "en-GB" ? { ...s, navn: "English" } : s)) as { kode: SprakKode; navn: string; flagg: string }[]; // norsk, engelsk, svensk, dansk, tysk, polsk
 
 const NOKKEL = "mtn_sprak";
 export const SPRAK_HENDELSE = "mtn-sprak-endret";
@@ -84,13 +84,12 @@ export function settSprak(kode: SprakKode) {
 
 // Bare norsk, engelsk, tysk og polsk. Eldre valg gjøres om.
 export function normaliserSprak(k: string | null | undefined): SprakKode {
-  if (k === "nb" || k === "de" || k === "pl" || k === "en-GB") return k;
+  if (k === "nb" || k === "de" || k === "pl" || k === "en-GB" || k === "sv" || k === "da") return k;
   if (k === "en-US") return "en-GB";
-  if (k === "sv" || k === "da") return "nb";
   return k ? "en-GB" : "nb";
 }
 export function hentSprak(): SprakKode { return normaliserSprak(hentSprakLagret()); }
-export const lokale = (): string => ({ nb: "nb-NO", "en-GB": "en-GB", de: "de-DE", pl: "pl-PL" } as Record<string, string>)[hentSprak()] ?? "nb-NO";
+export const lokale = (): string => ({ nb: "nb-NO", "en-GB": "en-GB", sv: "sv-SE", da: "da-DK", de: "de-DE", pl: "pl-PL" } as Record<string, string>)[hentSprak()] ?? "nb-NO";
 
 // t("nokkel", { navn: "Kari" }) erstatter {navn} i teksten
 export function t(nokkel: string, verdier?: Record<string, string | number>): string {

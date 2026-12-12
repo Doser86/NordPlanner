@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import { App } from "./App";
+import { startOversetter } from "./oversett";
 import "./design.css";
 import "./styles.css";
 import "./tema.css";
@@ -27,4 +28,11 @@ if (npApi) {
 
 document.documentElement.dataset.theme = new URLSearchParams(location.search).get("tema") || localStorage.getItem("nordplanner.tema") || "light";
 
+// Test: ?sprak=de setter språk før oppstart (brukes bare i test, ufarlig i produksjon).
+const sprakParam = new URLSearchParams(location.search).get("sprak");
+if (sprakParam) localStorage.setItem("mtn_sprak", sprakParam);
+
 createRoot(document.getElementById("root")!).render(<StrictMode><HashRouter><App /></HashRouter></StrictMode>);
+
+// Oversett DOM-teksten til valgt språk (norsk er kilde og oversettes ikke).
+startOversetter();
