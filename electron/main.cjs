@@ -40,7 +40,7 @@ ipcMain.handle("mtn.chooseCustomer", async (_e, kontaktId, valgToken) => {
 ipcMain.handle("mtn.logout", async () => { await mtnreg.loggUt(); lagreNokkel(null); return true; });
 ipcMain.handle("mtn.projects", async () => { try { return await mtnreg.prosjekter(); } catch (e) { return feil(e); } });
 ipcMain.handle("mtn.link", (_e, localId) => local.kobletTil(localId));
-// Hent et portalprosjekt hit som nytt NordPlanner-prosjekt (koblet, så det kan synkes videre)
+// Hent et portalprosjekt hit som nytt ViddePlanner-prosjekt (koblet, så det kan synkes videre)
 ipcMain.handle("mtn.pull", async (_e, pid) => {
   try {
     const pr = await mtnreg.planer(pid); if (!pr) return { feil: "Fant ikke prosjektet i portalen" };
@@ -51,7 +51,7 @@ ipcMain.handle("mtn.pull", async (_e, pid) => {
     return { ...ny, synk: s };
   } catch (e) { return feil(e); }
 });
-// Koble et NordPlanner-prosjekt til et portalprosjekt og synk
+// Koble et ViddePlanner-prosjekt til et portalprosjekt og synk
 ipcMain.handle("mtn.push", async (_e, localId, pid) => {
   try { local.kobleTil(localId, pid); return await mtnsynk.synk(syncLocal, localId, {}); } catch (e) { return feil(e); }
 });
@@ -75,7 +75,7 @@ ipcMain.handle("np-importer", async () => {
   if (r.canceled || !r.filePaths[0]) return null; try { return local.importerMsFil(r.filePaths[0]); } catch (e) { return { feil: String(e.message || e) }; }
 });
 ipcMain.handle("np-aapne", async () => {
-  const r = await dialog.showOpenDialog({ title: "Åpne plan", filters: [{ name: "NordPlanner", extensions: ["nplan"] }], properties: ["openFile"] });
+  const r = await dialog.showOpenDialog({ title: "Åpne plan", filters: [{ name: "ViddePlanner", extensions: ["nplan"] }], properties: ["openFile"] });
   if (r.canceled || !r.filePaths[0]) return null; try { return local.aapneFil(r.filePaths[0]); } catch (e) { return { feil: String(e.message || e) }; }
 });
 ipcMain.handle("np-liste", () => local.listProsjekter());
@@ -86,7 +86,7 @@ function lagVindu() {
   const w = new BrowserWindow({
     width: 1500, height: 940, backgroundColor: "#0f172a",
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false },
-    title: "NordPlanner",
+    title: "ViddePlanner",
   });
   w.webContents.on("console-message", (_e, lvl, msg) => console.log(`[r${lvl}] ${msg}`));
   w.webContents.on("did-fail-load", (_e, c, d) => console.log("DID-FAIL-LOAD", c, d));

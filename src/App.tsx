@@ -39,7 +39,7 @@ export function App() {
   const installUpdate = async () => {
     setUpdProgress(0);
     try { const r = await np().update.install();
-      if (r?.how === "opened") alert("Installasjonen er startet. Følg veiledningen, og start NordPlanner på nytt etterpå.");
+      if (r?.how === "opened") alert("Installasjonen er startet. Følg veiledningen, og start ViddePlanner på nytt etterpå.");
       else if (r?.how === "appimage") alert("Den nye versjonen ligger i Nedlastinger. Start den derfra.");
       else if (r?.file) alert("Filen er lastet ned til Nedlastinger. Dobbeltklikk den for å installere.");
       setUpdate(null);
@@ -55,7 +55,7 @@ export function App() {
   const aapneFil = async () => { const p = await np().aapne(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); };
   const importer = async () => { setTravel("Leser fila ..."); try { const p = await np().importerFil(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); } finally { setTravel(""); } };
 
-  if (!np()) return <div className="start-side"><p>NordPlanner må kjøre som skrivebordsprogram.</p></div>;
+  if (!np()) return <div className="start-side"><p>ViddePlanner må kjøre som skrivebordsprogram.</p></div>;
 
   if (valgt) return (
     <div className="np-skall">
@@ -68,7 +68,7 @@ export function App() {
         </div>
         <span className="np-rom" />
         <MtnSynk key={valgt.id} localId={valgt.id} onEndret={() => setInnholdNr((n) => n + 1)} onKlar={() => setSynkKlar(true)} />
-        {sprakVelger}{temaKnapp}<small>NordPlanner v0.2</small>
+        {sprakVelger}{temaKnapp}<small>ViddePlanner v0.2</small>
       </div>
       <div className="np-innhold">
         {!synkKlar ? <p className="start-travel" style={{ padding: 24 }}>Synker med MTN-reg …</p>
@@ -83,7 +83,7 @@ export function App() {
       <div className="start-topp"><span className="np-rom" />{sprakVelger}{temaKnapp}</div>
       <div className="start-hero">
         <img src={logo} alt="" className="start-logo" />
-        <h1>NordPlanner</h1>
+        <h1>ViddePlanner</h1>
         <p className="start-under">Fremdriftsplanlegging som MS Project - helt offline. Planene dine er dine egne filer.</p>
         <div className="start-knapper">
           <button className="primary" onClick={() => setNyNavn("Nytt prosjekt")}>+ Nytt prosjekt</button>

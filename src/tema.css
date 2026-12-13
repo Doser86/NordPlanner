@@ -1,4 +1,4 @@
-/* NordPlanner merkefarger (samme i begge tema) + nullstilte nav-høyder */
+/* ViddePlanner merkefarger (samme i begge tema) + nullstilte nav-høyder */
 :root {
   --hoved: #6366f1; --hoved-lys: #a5b4fc; --hoved-mork: #4f46e5; --hoved-tekst: #ffffff;
   --hoved-pa-lys: #4f46e5; --hoved-pa-lys-tekst: #ffffff; --hoved-pa-mork: #a5b4fc; --hoved-pa-mork-tekst: #0a0f1e;

@@ -1,5 +1,5 @@
 // Treveis-fletting for synk mot MTN-reg-portalen.
-// basis = slik planen var ved forrige synk, min = NordPlanner nå, portal = portalen nå.
+// basis = slik planen var ved forrige synk, min = ViddePlanner nå, portal = portalen nå.
 // Er en aktivitet (eller rad/innstilling) bare endret ett sted, tas den endringen. Er den endret begge steder
 // på ulik måte, blir det en konflikt som brukeren må velge for («min» eller «portal»). Ingenting velges i stillhet.
 
@@ -50,7 +50,7 @@ function felterSomSkiller(a, b) {
 }
 const visVerdi = (v) => { const s = v === undefined ? "–" : typeof v === "string" ? v : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + "…" : s; };
 
-// Når begge steder har laget en ny aktivitet med samme nummer: gi NordPlanner sin et nytt nummer (og rett henvisningene)
+// Når begge steder har laget en ny aktivitet med samme nummer: gi ViddePlanner sin et nytt nummer (og rett henvisningene)
 function nyeNummerVedKollisjon(basis, min, portal, oppsett) {
   const m = kopi(min) || {};
   for (const [liste, nokkel] of Object.entries(oppsett.lister)) {

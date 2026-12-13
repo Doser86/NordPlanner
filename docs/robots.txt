@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://doser86.github.io/NordPlanner/sitemap.xml
+Sitemap: https://doser86.github.io/ViddePlanner/sitemap.xml

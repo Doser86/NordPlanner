@@ -1,4 +1,4 @@
-// Synk av ett NordPlanner-prosjekt mot prosjektet det er koblet til i MTN-reg-portalen:
+// Synk av ett ViddePlanner-prosjekt mot prosjektet det er koblet til i MTN-reg-portalen:
 // fremdriftsplanene og 3-ukers planen, begge veier. Konflikter (samme ting endret begge steder) returneres
 // til brukeren uten at noe er lagret; synken kjøres så på nytt med brukerens valg.
 const mtnreg = require("./mtnreg.cjs");

@@ -20,7 +20,7 @@ export function UpdateBanner({ info, progress, onInstall, onLater, onSkip }: Pro
     <div className="update-banner" role="status">
       <div className="ub-head">
         <span className="ub-ikon">⬇</span>
-        <b>NordPlanner {info.version} er klar</b>
+        <b>ViddePlanner {info.version} er klar</b>
         {!busy && <button className="ub-x" title="Senere" onClick={onLater}>✕</button>}
       </div>
       <div className="ub-sub">Du har versjon {info.current}.</div>

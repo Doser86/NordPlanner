@@ -1,7 +1,7 @@
 {
   "name": "nordplanner",
-  "version": "0.7.1",
-  "description": "NordPlanner – fremdriftsplanlegging offline (planlegger, 3-ukers plan, MS Project import/eksport)",
+  "version": "0.8.0",
+  "description": "ViddePlanner – fremdriftsplanlegging offline (planlegger, 3-ukers plan, MS Project import/eksport)",
   "author": "Doser86 <Doser86@users.noreply.github.com>",
   "license": "MIT",
   "main": "electron/main.cjs",
@@ -12,7 +12,7 @@
   },
   "build": {
     "appId": "com.hoveautomasjon.nordplanner",
-    "productName": "NordPlanner",
+    "productName": "ViddePlanner",
     "files": [
       "dist/**",
       "electron/**"
@@ -61,9 +61,9 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   },
-  "homepage": "https://github.com/Doser86/NordPlanner",
+  "homepage": "https://github.com/Doser86/ViddePlanner",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Doser86/NordPlanner.git"
+    "url": "https://github.com/Doser86/ViddePlanner.git"
   }
 }

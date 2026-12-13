@@ -9,7 +9,10 @@ const crypto = require("node:crypto");
 const { beregn } = require("./engine.cjs");
 const { fraMspdi } = require("./mspdi.cjs");
 
-const DATA = () => path.join(app.getPath("userData"), "nordplanner");
+// Programmet het NordPlanner før 0.8.0. Finnes dataene fra da, brukes de der de ligger, så ingen
+// prosjekter, ressursbibliotek eller koblinger til MTN-reg blir borte ved navnebyttet.
+const GAMMEL_DATA = () => path.join(app.getPath("appData"), "NordPlanner", "nordplanner");
+const DATA = () => (fs.existsSync(path.join(GAMMEL_DATA(), "indeks.json")) ? GAMMEL_DATA() : path.join(app.getPath("userData"), "nordplanner"));
 const INDEKS = () => path.join(DATA(), "indeks.json");
 const nyId = () => crypto.randomUUID();
 const naa = () => new Date().toISOString();
@@ -32,7 +35,7 @@ function lesFilProsjekt(fil) {
   const p = JSON.parse(buf.toString("utf8")); p.planer ??= []; p.revisjoner ??= {}; p.historikk ??= {}; return p;
 }
 function standardFil(navn) {
-  const mappe = path.join(app.getPath("home"), "NordPlanner"); const rent = String(navn || "Prosjekt").replace(/[^\p{L}\p{N} _.-]/gu, "").trim() || "Prosjekt";
+  const gammelMappe = path.join(app.getPath("home"), "NordPlanner"); const mappe = fs.existsSync(gammelMappe) ? gammelMappe : path.join(app.getPath("home"), "ViddePlanner"); const rent = String(navn || "Prosjekt").replace(/[^\p{L}\p{N} _.-]/gu, "").trim() || "Prosjekt";
   let fil = path.join(mappe, `${rent}.nplan`), n = 2; while (fs.existsSync(fil)) fil = path.join(mappe, `${rent} (${n++}).nplan`); return fil;
 }
 function lastProsjekt(id) {

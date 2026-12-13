@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/icon.png" alt="NordPlanner" width="96">
+  <img src="docs/icon.png" alt="ViddePlanner" width="96">
 </p>
 
-# NordPlanner
+# ViddePlanner
 
 **Your schedule. Offline.** Construction progress planning at MS Project level — completely offline. Your plans are your own files (`.nplan`). No login, no server.
 
-Part of the Nord family — **Nordmail**, **NordPDF**, **NordPlanner**. Developed by **Høve Automasjon & Design**.
+Part of the Vidde family — **ViddeMail**, **ViddePDF**, **ViddePlanner**, **ViddeModel**. Formerly called ViddePlanner. Developed by **Høve Automasjon & Design**.
 
-![NordPlanner](docs/screenshots/planner-en.png)
+![ViddePlanner](docs/screenshots/planner-en.png)
 
 > Screenshots use example data only — names, companies and projects are fictional.
 
@@ -45,7 +45,7 @@ sudo apt install ~/Downloads/nordplanner_<version>_amd64.deb
 
 ## For MTN-reg customers
 
-NordPlanner works fully standalone and offline. If you are a customer of the **MTN-reg** portal, NordPlanner can connect to your portal account and sync schedules between the app and the portal — plan offline in NordPlanner, and keep it in step with MTN-reg.
+ViddePlanner works fully standalone and offline. If you are a customer of the **MTN-reg** portal, ViddePlanner can connect to your portal account and sync schedules between the app and the portal — plan offline in ViddePlanner, and keep it in step with MTN-reg.
 
 ## Build from source
 

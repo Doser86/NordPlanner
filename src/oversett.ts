@@ -1,4 +1,4 @@
-// Oversetter-lag for NordPlanner.
+// Oversetter-lag for ViddePlanner.
 // De porterte komponentene fra portalen har hardkodet norsk tekst. For å slippe å
 // endre dem (de skal være identiske med hovedkoden) oversetter vi teksten i DOM-en
 // live, basert på aktivt språk. Kildene er:

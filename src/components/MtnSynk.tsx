@@ -1,5 +1,5 @@
 // Synk med MTN-reg for prosjektet som er åpent: synker når prosjektet åpnes og når du trykker «Synk».
-// Er samme ting endret både her og i portalen, spør NordPlanner hvilken versjon som skal gjelde.
+// Er samme ting endret både her og i portalen, spør ViddePlanner hvilken versjon som skal gjelde.
 import { useEffect, useRef, useState } from "react";
 import { MtnDialog } from "./MtnDialog";
 
@@ -70,7 +70,7 @@ function KonfliktDialog({ liste, onAvbryt, onFullfor }: { liste: Konflikt[]; onA
     <div className="np-overlegg">
       <div className="np-dialog" style={{ width: 640, maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
         <h3>Endret begge steder</h3>
-        <p className="mtn-info">Dette er endret både i NordPlanner og i portalen siden forrige synk. Velg hvilken versjon som skal gjelde – den blir lagret begge steder.</p>
+        <p className="mtn-info">Dette er endret både i ViddePlanner og i portalen siden forrige synk. Velg hvilken versjon som skal gjelde – den blir lagret begge steder.</p>
         <div className="mtn-alle"><button className="np-knapp" onClick={() => alle("min")}>Bruk min for alle</button><button className="np-knapp" onClick={() => alle("portal")}>Bruk portalens for alle</button></div>
         <div style={{ overflow: "auto", flex: 1 }}>
           {grupper.map((g) => (
@@ -80,7 +80,7 @@ function KonfliktDialog({ liste, onAvbryt, onFullfor }: { liste: Konflikt[]; onA
                 <div key={k.nokkel} className="mtn-konflikt">
                   <div className="mtn-konflikt-tittel"><b>{k.tittel}</b> <small>{k.type}{k.felter.length ? ` · endret: ${k.felter.join(", ")}` : ""}</small></div>
                   <div className="mtn-konflikt-valg">
-                    <button className={valg[k.nokkel] === "min" ? "valgt" : ""} onClick={() => setValg({ ...valg, [k.nokkel]: "min" })}><small>Min (NordPlanner)</small><span>{k.min}</span></button>
+                    <button className={valg[k.nokkel] === "min" ? "valgt" : ""} onClick={() => setValg({ ...valg, [k.nokkel]: "min" })}><small>Min (ViddePlanner)</small><span>{k.min}</span></button>
                     <button className={valg[k.nokkel] === "portal" ? "valgt" : ""} onClick={() => setValg({ ...valg, [k.nokkel]: "portal" })}><small>Portalens</small><span>{k.portal}</span></button>
                   </div>
                 </div>
