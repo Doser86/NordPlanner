@@ -6,6 +6,7 @@ import ProsjektPlanlegger from "./components/ProsjektPlanlegger";
 import ProsjektKortid from "./pages/ProsjektKortid";
 import { UpdateBanner, type UpdateInfo } from "./components/UpdateBanner";
 import { MtnDialog } from "./components/MtnDialog";
+import { MtnSynk } from "./components/MtnSynk";
 import { SPRAK_LISTE, hentSprak, settSprak, useSprak } from "./sprak";
 
 const np = () => (window as any).nordplanner;
@@ -29,6 +30,8 @@ export function App() {
   const [fane, setFane] = useState<"plan" | "kortid">((new URLSearchParams(window.location.search).get("fane") as any) || "plan");
   const [nyNavn, setNyNavn] = useState<string | null>(new URLSearchParams(window.location.search).get("ny") ? "Nytt prosjekt" : null);
   const [travel, setTravel] = useState("");
+  const [innholdNr, setInnholdNr] = useState(0); // øker når synk har endret planene → planleggeren lastes på nytt
+  const [synkKlar, setSynkKlar] = useState(false);
   const [mtn, setMtn] = useState<null | { mode: "pull" | "push"; localId?: string }>(new URLSearchParams(window.location.search).get("mtn") ? { mode: "pull" } : null);
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [updProgress, setUpdProgress] = useState<number | null>(null);
@@ -43,7 +46,7 @@ export function App() {
     } catch { alert("Kunne ikke laste ned oppdateringen."); }
     setUpdProgress(null);
   };
-  const mtnDialog = mtn ? <MtnDialog mode={mtn.mode} localId={mtn.localId} onClose={() => setMtn(null)} onOpened={(pr) => { setMtn(null); last(); setValgt(pr); }} /> : null;
+  const mtnDialog = mtn ? <MtnDialog mode={mtn.mode} localId={mtn.localId} onClose={() => setMtn(null)} onOpened={(pr) => { setMtn(null); last(); setSynkKlar(false); setValgt(pr); }} /> : null;
   const updateBanner = update ? <UpdateBanner info={update} progress={updProgress} onInstall={installUpdate} onLater={() => setUpdate(null)} onSkip={() => { np().update.skip(update.version); setUpdate(null); }} /> : null;
   const last = () => np()?.liste().then((l: Prosjekt[]) => setListe(l || []));
   useEffect(() => { last(); const o = new URLSearchParams(window.location.search).get("open"); if (o) np()?.liste().then((l: Prosjekt[]) => { const p = (l || []).find((x) => x.id === o); if (p) setValgt(p); }); }, []);
@@ -57,18 +60,19 @@ export function App() {
   if (valgt) return (
     <div className="np-skall">
       <div className="np-topp">
-        <button className="np-knapp" onClick={() => { setValgt(null); setFane("plan"); last(); }}>← Prosjekter</button>
+        <button className="np-knapp" onClick={() => { setValgt(null); setFane("plan"); setSynkKlar(false); last(); }}>← Prosjekter</button>
         <img src={logo} alt="" /><b>{valgt.navn}</b>
         <div className="np-faner">
           <button className={fane === "plan" ? "aktiv" : ""} onClick={() => setFane("plan")}>📐 Planlegger</button>
           <button className={fane === "kortid" ? "aktiv" : ""} onClick={() => setFane("kortid")}>🗓 3-ukers plan</button>
         </div>
         <span className="np-rom" />
-        <button className="np-knapp" onClick={() => setMtn({ mode: "push", localId: valgt.id })}>↑ MTN-reg</button>
+        <MtnSynk key={valgt.id} localId={valgt.id} onEndret={() => setInnholdNr((n) => n + 1)} onKlar={() => setSynkKlar(true)} />
         {sprakVelger}{temaKnapp}<small>NordPlanner v0.2</small>
       </div>
       <div className="np-innhold">
-        {fane === "plan" ? <ProsjektPlanlegger prosjektId={valgt.id} /> : <ProsjektKortid prosjektId={valgt.id} />}
+        {!synkKlar ? <p className="start-travel" style={{ padding: 24 }}>Synker med MTN-reg …</p>
+          : fane === "plan" ? <ProsjektPlanlegger key={`p${innholdNr}`} prosjektId={valgt.id} /> : <ProsjektKortid key={`k${innholdNr}`} prosjektId={valgt.id} />}
       </div>
       {updateBanner}{mtnDialog}
     </div>
@@ -95,7 +99,7 @@ export function App() {
           <h2>Siste prosjekter</h2>
           <div className="start-rutenett">
             {liste.map((p) => (
-              <button key={p.id} className="start-kort" onClick={() => setValgt(p)}>
+              <button key={p.id} className="start-kort" onClick={() => { setSynkKlar(false); setValgt(p); }}>
                 <span className="start-kort-tekst"><b>{p.navn}</b><small>{p.fil}</small></span>
               </button>
             ))}

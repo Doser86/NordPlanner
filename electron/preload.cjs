@@ -17,7 +17,11 @@ contextBridge.exposeInMainWorld("nordplanner", {
   },
   mtn: {
     status: () => ipcRenderer.invoke("mtn.status"),
-    login: () => ipcRenderer.invoke("mtn.login"),
+    login: (epost, passord) => ipcRenderer.invoke("mtn.login", epost, passord),
+    chooseCustomer: (kontaktId, valgToken) => ipcRenderer.invoke("mtn.chooseCustomer", kontaktId, valgToken),
+    link: (localId) => ipcRenderer.invoke("mtn.link", localId),
+    sync: (localId, valg) => ipcRenderer.invoke("mtn.sync", localId, valg),
+    onLoggedOut: (cb) => ipcRenderer.on("mtn-utlogget", () => cb()),
     logout: () => ipcRenderer.invoke("mtn.logout"),
     projects: () => ipcRenderer.invoke("mtn.projects"),
     pull: (pid) => ipcRenderer.invoke("mtn.pull", pid),

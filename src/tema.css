@@ -98,3 +98,15 @@ body { margin: 0; color: var(--text); font-family: Inter, system-ui, sans-serif;
 .mtn-liste { max-height: 320px; overflow: auto; }
 
 .np-sprak { padding: 4px 8px; cursor: pointer; }
+/* MTN-reg: innlogging og synk */
+.mtn-skjema label { margin-bottom: 12px; }
+.mtn-feil { color: #dc2626; font-size: 14px; margin: 4px 0 0; }
+.mtn-synk { display: inline-flex; align-items: center; gap: 8px; }
+.mtn-synk small { color: var(--text-muted); white-space: nowrap; }
+.mtn-alle { display: flex; gap: 8px; margin-bottom: 10px; }
+.mtn-konflikt { border-top: 1px solid var(--border); padding: 10px 0; }
+.mtn-konflikt-tittel small { color: var(--text-muted); }
+.mtn-konflikt-valg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.mtn-konflikt-valg button { font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.mtn-konflikt-valg button small { color: var(--text-muted); font-size: 12px; }
+.mtn-konflikt-valg button.valgt { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }

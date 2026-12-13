@@ -222,9 +222,17 @@ module.exports = {
   filFor: (id) => (lesIndeks().prosjekter.find((p) => p.id === id) || {}).fil || null,
   leggInnProsjekt: (navn, planerInn) => {
     const pr = nyttProsjekt(navn || "MTN-reg-prosjekt");
-    for (const pl of (planerInn || [])) pr.planer.push({ id: nyId(), navn: pl.navn || "Fremdriftsplan", data: pl.data, basis: pl.basis || null, revisjon: pl.revisjon || 0, endret: naa(), endretAv: lesIndeks().profil.navn || null, opprettet: naa(), mtnPlanId: pl.id || null, mtnProsjektId: pl.mtnProsjektId || null });
+    for (const pl of (planerInn || [])) pr.planer.push({ id: nyId(), navn: pl.navn || "Fremdriftsplan", data: pl.data, basis: pl.basis || null, revisjon: pl.revisjon || 0, endret: naa(), endretAv: lesIndeks().profil.navn || null, opprettet: naa(), mtnPlanId: pl.id || null, mtnProsjektId: pl.mtnProsjektId || null,
+      mtnBasis: pl.id ? { ...JSON.parse(JSON.stringify(pl.data || {})), __navn: pl.navn || "Fremdriftsplan" } : null });
+    pr.mtnProsjektId = (planerInn || []).map((x) => x.mtnProsjektId).find(Boolean) || null;
     lagre(pr); return { id: pr.id, navn: pr.navn, fil: pr._fil };
   },
+  // Synk mot MTN-reg (mtnsynk.cjs) jobber på selve prosjektobjektet
+  ra: (id) => lastProsjekt(id),
+  lagreRa: (p) => lagre(p),
+  nyId,
+  kobletTil: (id) => { const p = lastProsjekt(id); return p ? { mtnProsjektId: p.mtnProsjektId || (p.planer.find((x) => x.mtnProsjektId) || {}).mtnProsjektId || null, sistSynket: p.mtnSistSynket || null } : null; },
+  kobleTil: (id, pid) => { const p = lastProsjekt(id); if (!p) return false; p.mtnProsjektId = pid; lagre(p); return true; },
   plansFor: (id) => { const pr = lastProsjekt(id); return pr ? pr.planer.map((pl) => ({ id: pl.id, navn: pl.navn, data: pl.data, mtnPlanId: pl.mtnPlanId || null })) : []; },
   settMtnPlanId: (lokalPlanId, mtnPlanId, mtnProsjektId) => { for (const rad of lesIndeks().prosjekter) { const pr = lastProsjekt(rad.id); if (!pr) continue; const pl = pr.planer.find((x) => x.id === lokalPlanId); if (pl) { pl.mtnPlanId = mtnPlanId; pl.mtnProsjektId = mtnProsjektId; lagre(pr); return true; } } return false; },
   importerMsFil: (filsti) => {

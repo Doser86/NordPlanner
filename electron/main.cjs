@@ -1,33 +1,65 @@
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, safeStorage } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const local = require("./local.cjs");
 const updater = require("./updater.cjs");
 const mtnreg = require("./mtnreg.cjs");
+const mtnsynk = require("./mtnsynk.cjs");
 let mainWin = null;
 
-ipcMain.handle("mtn.status", async () => ({ connected: mtnreg.harToken(), user: mtnreg.harToken() ? await mtnreg.meg() : null, portal: mtnreg.PORTAL }));
-ipcMain.handle("mtn.login", async () => { try { const r = await mtnreg.loggInn(); local.settProfil({ mtnToken: r.token }); return { ok: true, user: await mtnreg.meg() }; } catch (e) { return { feil: String(e.message || e) }; } });
-ipcMain.handle("mtn.logout", () => { mtnreg.settToken(null); local.settProfil({ mtnToken: null }); return true; });
-ipcMain.handle("mtn.projects", async () => { try { return await mtnreg.prosjekter(); } catch (e) { return { feil: String(e.message || e) }; } });
+// --- MTN-reg: innlogging (e-post og passord, samme som i portalen) og synk ---
+// Nøkkelen lagres kryptert med operativsystemets nøkkelring når det er mulig (safeStorage), og vises aldri i vinduet.
+function lagreNokkel(t) {
+  if (!t) { local.settProfil({ mtnNokkel: null, mtnToken: null }); return; }
+  let v = { ren: t };
+  try { if (safeStorage.isEncryptionAvailable()) v = { kryptert: safeStorage.encryptString(t).toString("base64") }; } catch { /* lagres uten kryptering */ }
+  local.settProfil({ mtnNokkel: v, mtnToken: null });
+}
+function lesNokkel() {
+  const v = local.profil().mtnNokkel;
+  if (!v) return null;
+  try { if (v.kryptert) return safeStorage.decryptString(Buffer.from(v.kryptert, "base64")); } catch { return null; }
+  return v.ren || null;
+}
+mtnreg.narUtlogget(() => { lagreNokkel(null); if (mainWin) mainWin.webContents.send("mtn-utlogget"); });
+const feil = (e) => ({ feil: String((e && e.message) || e) });
+
+ipcMain.handle("mtn.status", async () => {
+  if (!mtnreg.harToken()) return { connected: false, user: null, portal: mtnreg.PORTAL };
+  const user = await mtnreg.meg();
+  return { connected: mtnreg.harToken(), user, portal: mtnreg.PORTAL };
+});
+ipcMain.handle("mtn.login", async (_e, epost, passord) => {
+  try { const r = await mtnreg.loggInn(String(epost || ""), String(passord || "")); if (r.velg) return { velg: r.velg, valgToken: r.valgToken }; lagreNokkel(r.token); return { ok: true, user: await mtnreg.meg() }; }
+  catch (e) { return feil(e); }
+});
+ipcMain.handle("mtn.chooseCustomer", async (_e, kontaktId, valgToken) => {
+  try { const r = await mtnreg.velgKunde(String(kontaktId || ""), String(valgToken || "")); lagreNokkel(r.token); return { ok: true, user: await mtnreg.meg() }; }
+  catch (e) { return feil(e); }
+});
+ipcMain.handle("mtn.logout", async () => { await mtnreg.loggUt(); lagreNokkel(null); return true; });
+ipcMain.handle("mtn.projects", async () => { try { return await mtnreg.prosjekter(); } catch (e) { return feil(e); } });
+ipcMain.handle("mtn.link", (_e, localId) => local.kobletTil(localId));
+// Hent et portalprosjekt hit som nytt NordPlanner-prosjekt (koblet, så det kan synkes videre)
 ipcMain.handle("mtn.pull", async (_e, pid) => {
   try {
     const pr = await mtnreg.planer(pid); if (!pr) return { feil: "Fant ikke prosjektet i portalen" };
-    const full = []; for (const pl of pr.planer) { const x = await mtnreg.hentPlan(pl.id); if (x) full.push({ id: x.id, navn: x.navn, data: x.data, basis: x.basis, revisjon: x.revisjon, mtnProsjektId: pid }); }
-    if (!full.length) return { feil: "Prosjektet har ingen planer å hente" };
-    return local.leggInnProsjekt(pr.prosjekt && pr.prosjekt.navn || "MTN-reg-prosjekt", full);
-  } catch (e) { return { feil: String(e.message || e) }; }
+    const full = []; for (const pl of pr.planer) { const x = await mtnreg.hentPlan(pl.id); if (x && !x.slettet) full.push({ id: x.id, navn: x.navn, data: x.data, basis: x.basis, revisjon: x.revisjon, mtnProsjektId: pid }); }
+    const ny = local.leggInnProsjekt(pr.prosjekt && pr.prosjekt.navn || "MTN-reg-prosjekt", full);
+    local.kobleTil(ny.id, pid);
+    const s = await mtnsynk.synk(syncLocal, ny.id, {}); // tar med 3-ukers planen
+    return { ...ny, synk: s };
+  } catch (e) { return feil(e); }
 });
+// Koble et NordPlanner-prosjekt til et portalprosjekt og synk
 ipcMain.handle("mtn.push", async (_e, localId, pid) => {
-  try {
-    const pls = local.plansFor(localId); let oppdatert = 0, nye = 0;
-    for (const pl of pls) {
-      if (pl.mtnPlanId) { if (await mtnreg.lagrePlan(pl.mtnPlanId, pl.data, pl.navn)) oppdatert++; }
-      else { const nid = await mtnreg.nyPlan(pid, pl.data, pl.navn); if (nid) { nye++; local.settMtnPlanId(pl.id, nid, pid); } }
-    }
-    return { ok: true, oppdatert, nye };
-  } catch (e) { return { feil: String(e.message || e) }; }
+  try { local.kobleTil(localId, pid); return await mtnsynk.synk(syncLocal, localId, {}); } catch (e) { return feil(e); }
 });
+// Synk: valg = { [konfliktnøkkel]: "min" | "portal" } når brukeren har svart på konflikter
+ipcMain.handle("mtn.sync", async (_e, localId, valg) => {
+  try { return await mtnsynk.synk(syncLocal, localId, valg || {}); } catch (e) { return feil(e); }
+});
+const syncLocal = { ra: (id) => local.ra(id), lagre: (p) => local.lagreRa(p), nyId: () => local.nyId() };
 
 ipcMain.handle("update.check", async (_e, manual) => { try { const u = await updater.check(); if (u && (manual || local.profil().updateSkip !== u.version)) return u; } catch (e) { console.log("update-check", e.message); } return null; });
 ipcMain.handle("update.install", () => updater.install((p) => mainWin && mainWin.webContents.send("update-progress", p)));
@@ -47,8 +79,8 @@ ipcMain.handle("np-aapne", async () => {
   if (r.canceled || !r.filePaths[0]) return null; try { return local.aapneFil(r.filePaths[0]); } catch (e) { return { feil: String(e.message || e) }; }
 });
 ipcMain.handle("np-liste", () => local.listProsjekter());
-ipcMain.handle("np-profil", () => local.profil());
-ipcMain.handle("np-sett-profil", (_e, p) => local.settProfil(p || {}));
+ipcMain.handle("np-profil", () => { const { mtnNokkel, mtnToken, ...pr } = local.profil(); return pr; }); // nøkkelen til MTN-reg blir i hovedprosessen
+ipcMain.handle("np-sett-profil", (_e, p) => { const { mtnNokkel, mtnToken, ...inn } = p || {}; const { mtnNokkel: _n, mtnToken: _t, ...pr } = local.settProfil(inn); return pr; });
 
 function lagVindu() {
   const w = new BrowserWindow({
@@ -81,7 +113,11 @@ function lagVindu() {
   return w;
 }
 app.whenReady().then(() => {
-  try { mtnreg.settToken(local.profil().mtnToken); } catch {}
+  try {
+    const t = lesNokkel();
+    if (t && mtnreg.erNordNokkel(t)) mtnreg.settToken(t);
+    else if (t || local.profil().mtnToken) lagreNokkel(null); // gammel innlogging (portalvinduet): må logge inn på nytt
+  } catch {}
   if (process.env.NORDPLANNER_TESTIMPORT) { try { console.log("IMPORTTEST", JSON.stringify(local.importerMsFil(process.env.NORDPLANNER_TESTIMPORT))); } catch (e) { console.log("IMPORTTEST-FEIL", e.message); } app.quit(); return; }
   lagVindu(); app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) lagVindu(); }); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
