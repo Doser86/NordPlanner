@@ -1,6 +1,6 @@
 {
   "name": "nordplanner",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "ViddePlanner – fremdriftsplanlegging offline (planlegger, 3-ukers plan, MS Project import/eksport)",
   "author": "Doser86 <Doser86@users.noreply.github.com>",
   "license": "MIT",
@@ -25,6 +25,9 @@
       "category": "Office",
       "maintainer": "Doser86 <Doser86@users.noreply.github.com>",
       "icon": "build/icons"
+    },
+    "deb": {
+      "artifactName": "ViddePlanner_${version}_${arch}.${ext}"
     },
     "directories": {
       "output": "release"
