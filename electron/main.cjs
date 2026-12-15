@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, safeStorage } = require("electron");
+const { settOppMeny } = require("./meny.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const local = require("./local.cjs");
@@ -79,6 +80,11 @@ ipcMain.handle("np-aapne", async () => {
   if (r.canceled || !r.filePaths[0]) return null; try { return local.aapneFil(r.filePaths[0]); } catch (e) { return { feil: String(e.message || e) }; }
 });
 ipcMain.handle("np-liste", () => local.listProsjekter());
+ipcMain.handle("np-lagre-som", async (_e, id) => {
+  const p = local.listProsjekter().find((x) => x.id === id); if (!p || !p.fil) return null;
+  const r = await dialog.showSaveDialog({ title: "Lagre en kopi som", defaultPath: p.fil, filters: [{ name: "ViddePlanner", extensions: ["nplan"] }] });
+  if (r.canceled || !r.filePath) return null; try { fs.copyFileSync(p.fil, r.filePath); return { fil: r.filePath }; } catch (e) { return { feil: String(e.message || e) }; }
+});
 ipcMain.handle("np-profil", () => { const { mtnNokkel, mtnToken, ...pr } = local.profil(); return pr; }); // nøkkelen til MTN-reg blir i hovedprosessen
 ipcMain.handle("np-sett-profil", (_e, p) => { const { mtnNokkel, mtnToken, ...inn } = p || {}; const { mtnNokkel: _n, mtnToken: _t, ...pr } = local.settProfil(inn); return pr; });
 
@@ -119,5 +125,29 @@ app.whenReady().then(() => {
     else if (t || local.profil().mtnToken) lagreNokkel(null); // gammel innlogging (portalvinduet): må logge inn på nytt
   } catch {}
   if (process.env.NORDPLANNER_TESTIMPORT) { try { console.log("IMPORTTEST", JSON.stringify(local.importerMsFil(process.env.NORDPLANNER_TESTIMPORT))); } catch (e) { console.log("IMPORTTEST-FEIL", e.message); } app.quit(); return; }
+  settOppMeny({
+    navn: "ViddePlanner", nettside: "https://github.com/Doser86/ViddePlanner", oppdater: updater,
+    visOppdatering: (u) => mainWin && mainWin.webContents.send("update", u),
+    fil: [{ id: "ny", tekst: "Nytt prosjekt …", tast: "CmdOrCtrl+N" }, { id: "aapne", tekst: "Åpne plan …", tast: "CmdOrCtrl+O" },
+      { id: "importer", tekst: "Importer fra MS Project / Primavera …", tast: "CmdOrCtrl+I" }, { id: "mtnHent", tekst: "Hent fra MTN-reg …" }, "-",
+      { id: "lagre", tekst: "Lagre", tast: "CmdOrCtrl+S" }, { id: "revisjon", tekst: "Lagre som revisjon …" }, { id: "lagreSom", tekst: "Lagre en kopi som …", tast: "Shift+CmdOrCtrl+S" }, "-",
+      { id: "eksporter", tekst: "Eksporter til MS Project (XML) …", tast: "CmdOrCtrl+E" }, { id: "skrivUt", tekst: "Skriv ut …", tast: "CmdOrCtrl+P" }, "-",
+      { id: "lukk", tekst: "Lukk prosjektet", tast: "CmdOrCtrl+W" }],
+    vis: [{ id: "plan", tekst: "Planlegger", tast: "CmdOrCtrl+1" }, { id: "kortid", tekst: "3-ukers plan", tast: "CmdOrCtrl+2" }],
+    ord: {
+      "Nytt prosjekt …": { en: "New project …", sv: "Nytt projekt …", da: "Nyt projekt …", de: "Neues Projekt …", pl: "Nowy projekt …" },
+      "Åpne plan …": { en: "Open plan …", sv: "Öppna plan …", da: "Åbn plan …", de: "Plan öffnen …", pl: "Otwórz plan …" },
+      "Importer fra MS Project / Primavera …": { en: "Import from MS Project / Primavera …", sv: "Importera från MS Project / Primavera …", da: "Importér fra MS Project / Primavera …", de: "Aus MS Project / Primavera importieren …", pl: "Importuj z MS Project / Primavera …" },
+      "Hent fra MTN-reg …": { en: "Get from MTN-reg …", sv: "Hämta från MTN-reg …", da: "Hent fra MTN-reg …", de: "Aus MTN-reg holen …", pl: "Pobierz z MTN-reg …" },
+      Lagre: { en: "Save", sv: "Spara", da: "Gem", de: "Speichern", pl: "Zapisz" },
+      "Lagre som revisjon …": { en: "Save as revision …", sv: "Spara som revision …", da: "Gem som revision …", de: "Als Revision speichern …", pl: "Zapisz jako rewizję …" },
+      "Lagre en kopi som …": { en: "Save a copy as …", sv: "Spara en kopia som …", da: "Gem en kopi som …", de: "Kopie speichern unter …", pl: "Zapisz kopię jako …" },
+      "Eksporter til MS Project (XML) …": { en: "Export to MS Project (XML) …", sv: "Exportera till MS Project (XML) …", da: "Eksportér til MS Project (XML) …", de: "Nach MS Project exportieren (XML) …", pl: "Eksportuj do MS Project (XML) …" },
+      "Skriv ut …": { en: "Print …", sv: "Skriv ut …", da: "Udskriv …", de: "Drucken …", pl: "Drukuj …" },
+      "Lukk prosjektet": { en: "Close project", sv: "Stäng projektet", da: "Luk projektet", de: "Projekt schließen", pl: "Zamknij projekt" },
+      Planlegger: { en: "Planner", sv: "Planerare", da: "Planlægger", de: "Planer", pl: "Planer" },
+      "3-ukers plan": { en: "3-week plan", sv: "3-veckorsplan", da: "3-ugers plan", de: "3-Wochen-Plan", pl: "Plan 3-tygodniowy" },
+    },
+  });
   lagVindu(); app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) lagVindu(); }); });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

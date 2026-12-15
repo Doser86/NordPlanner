@@ -1,5 +1,6 @@
 // 3-ukers plan (kortidsplan) for et prosjekt: aktiviteter med firma, kryss per arbeidsdag, automatisk farge per firma.
 // Prosjektledelsen redigerer (lagres automatisk; «Lagre som revisjon» lager Rev. 1, 2 …, alle tas vare på); alle i prosjektet ser og kan skrive ut. Datoene lagres, så kryssene følger med når perioden flyttes.
+import { useMeny } from "../meny";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { api, API_URL } from "../api";
 import Hoyremeny from "../components/Hoyremeny";
@@ -232,6 +233,7 @@ export default function ProsjektKortid({ prosjektId }: { prosjektId: string }) {
     document.body.appendChild(ramme);
   }
 
+  useMeny({ skrivUt: !!d && skrivUt });
   if (!d) return <div style={{ padding: 20, color: "var(--text-muted)" }}>{feil || "Laster …"}</div>;
   const cel: CSSProperties = { border: "1px solid #d6dce5", padding: "3px 4px", fontSize: 12, background: "#ffffff", color: "#0f172a" };
   return (

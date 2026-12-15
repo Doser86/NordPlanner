@@ -9,6 +9,7 @@ import PlanArbeidstid from "./PlanArbeidstid";
 import { createPortal } from "react-dom";
 import { api, API_URL, hentToken } from "../api";
 import Hoyremeny, { type MenyValg } from "./Hoyremeny";
+import { useMeny } from "../meny";
 const apiUrl = () => API_URL; const token = () => hentToken();
 import { datoerI, standardUke, tidUnntak, beregn, barnAv, firmaFarge, fraIso, iso, lenkerTekst, mspdi, tolkLenker, ressursbruk, begrensningAv, BEGRENSNINGER, type PlanAkt, type PlanData, type Beregnet, type Ressurs, type Begrensning } from "./planMotor";
 import { utjevn } from "./planTid";
@@ -224,6 +225,19 @@ export default function ProsjektPlanlegger({ prosjektId, forprosjekt }: { prosje
     f.onload = () => setTimeout(() => { const g = document.title; document.title = filnavn(); f.contentWindow?.focus(); f.contentWindow?.print(); setTimeout(() => { document.title = g; }, 1500); setTimeout(() => f.remove(), 600_000); }, 300); document.body.appendChild(f);
   }
 
+  async function eksporterMs() {
+    if (!plan) return; setStatus("Lager MS Project-fila …"); const r = await api("/prosjekt-plan/mspdi", { method: "POST", headers: { "Content-Type": "application/xml" }, body: mspdi(vist, ber, plan.navn, plan.basis) });
+    if (!r.ok) { const x = await j(r); setStatus(""); alert(x.feil || "Kunne ikke lage MS Project-fila"); return; }
+    lastNed(`${filnavn()}.xml`, await r.text(), "application/xml"); setStatus("⬇ Lastet ned. I MS Project: Fil → Åpne, velg «Alle filer», og åpne fila som nytt prosjekt.");
+  }
+  async function lagreNa() {
+    if (!plan || !kan || !endret) return; const r = await api(`/prosjekt-plan/${plan.id}`, { method: "PUT", body: JSON.stringify({ data, navn: plan.navn }) });
+    if (r.ok) { setEndret(false); setStatus(`Lagret ${new Date().toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}`); } else setStatus("⚠ Kunne ikke lagre");
+  }
+  useMeny({
+    lagre: kan && endret && lagreNa, revisjon: !!plan?.styrer && revisjon, eksporter: !!plan && eksporterMs, skrivUt: !!plan && skrivUt,
+    angre: kan && angre.current.length > 0 && angreSteg, gjorOm: kan && gjorOm.current.length > 0 && gjorOmSteg,
+  });
   if (!liste) return <div className="card" style={{ margin: 0 }}>{feil || "Henter …"}</div>;
   const knapp: CSSProperties = { fontSize: 12, padding: "4px 8px" };
   const celle: CSSProperties = { height: RAD, boxSizing: "border-box", borderBottom: "1px solid var(--border)", padding: "0 4px", display: "flex", alignItems: "center", fontSize: 12, overflow: "hidden", whiteSpace: "nowrap" };
@@ -284,9 +298,7 @@ export default function ProsjektPlanlegger({ prosjektId, forprosjekt }: { prosje
                 <span>{f.sti}{f.sti === plan?.kildeSti ? " (nå)" : ""}</span><span style={{ color: "var(--text-muted)", fontSize: 12 }}>{f.endret ? new Date(f.endret).toLocaleString("nb-NO") : ""}</span></button>)}
               <div><button className="secondary" onClick={() => setVersjonsFiler(null)}>Avbryt</button></div></div></div>}</Gruppe>
           {plan && <Gruppe navn="Lagre">{plan.styrer && <button className="secondary" style={knapp} onClick={revisjon}>📌 Lagre som revisjon</button>}{revisjoner.length > 0 && <select value="" onChange={(e) => visRevisjon(e.target.value)} style={{ width: "auto", fontSize: 12 }}><option value="">{visRev ? "Viser revisjon" : "Revisjoner …"}</option>{visRev && <option value="">← Tilbake til gjeldende</option>}{revisjoner.map((r) => <option key={r.id} value={r.id}>Rev. {r.nr} – {new Date(r.laget).toLocaleDateString("nb-NO")}{r.lagetAv ? ` (${r.lagetAv})` : ""}{r.kommentar ? ` – ${r.kommentar}` : ""}</option>)}</select>}<button className="secondary" style={knapp} onClick={apneLogg}>🕘 Versjonslogg</button></Gruppe>}
-          {plan && <Gruppe navn="Eksporter og skriv ut"><button className="secondary" style={knapp} onClick={async () => { setStatus("Lager MS Project-fila …"); const r = await api("/prosjekt-plan/mspdi", { method: "POST", headers: { "Content-Type": "application/xml" }, body: mspdi(vist, ber, plan.navn, plan.basis) });
-              if (!r.ok) { const x = await j(r); setStatus(""); alert(x.feil || "Kunne ikke lage MS Project-fila"); return; }
-              lastNed(`${filnavn()}.xml`, await r.text(), "application/xml"); setStatus("⬇ Lastet ned. I MS Project: Fil → Åpne, velg «Alle filer», og åpne fila som nytt prosjekt."); }} title="MS Project XML – i MS Project: Fil → Åpne, velg «Alle filer» og åpne som nytt prosjekt. Kan lagres som .mpp">⬇ MS Project</button><button className="secondary" style={knapp} onClick={skrivUt}>🖨 Skriv ut (A3)</button></Gruppe>}
+          {plan && <Gruppe navn="Eksporter og skriv ut"><button className="secondary" style={knapp} onClick={eksporterMs} title="MS Project XML – i MS Project: Fil → Åpne, velg «Alle filer» og åpne som nytt prosjekt. Kan lagres som .mpp">⬇ MS Project</button><button className="secondary" style={knapp} onClick={skrivUt}>🖨 Skriv ut (A3)</button></Gruppe>}
           {plan && plan.styrer && forprosjekt && <Gruppe navn="Forprosjekt"><button style={knapp} onClick={async () => { const r = await api("/prosjekter"); const l: any[] = r.ok ? await r.json() : [];
             const p = l.filter((x) => !x.erMal && x.status === "aktiv" && x.kanStyre !== false).map((x) => ({ id: x.id, navn: x.navn, nummer: x.nummer ?? null }));
             if (!p.length) { alert("Fant ingen aktive prosjekter du styrer. Opprett prosjektet under Prosjekter først."); return; } setKopier({ l: p, valgt: p[0].id, navn: plan.navn }); }}>📤 Kopier til prosjekt</button></Gruppe>}

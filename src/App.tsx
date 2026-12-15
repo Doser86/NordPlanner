@@ -8,6 +8,7 @@ import { UpdateBanner, type UpdateInfo } from "./components/UpdateBanner";
 import { MtnDialog } from "./components/MtnDialog";
 import { MtnSynk } from "./components/MtnSynk";
 import { SPRAK_LISTE, hentSprak, settSprak, useSprak } from "./sprak";
+import { useMeny } from "./meny";
 
 const np = () => (window as any).nordplanner;
 type Prosjekt = { id: string; navn: string; fil?: string };
@@ -55,12 +56,20 @@ export function App() {
   const aapneFil = async () => { const p = await np().aapne(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); };
   const importer = async () => { setTravel("Leser fila ..."); try { const p = await np().importerFil(); if (p && p.id) setValgt(p); else if (p && p.feil) alert(p.feil); } finally { setTravel(""); } };
 
+  const lukkProsjekt = () => { setValgt(null); setFane("plan"); setSynkKlar(false); last(); };
+  useMeny({
+    ny: () => { setValgt(null); setNyNavn("Nytt prosjekt"); }, aapne: aapneFil, importer, mtnHent: () => setMtn({ mode: "pull" }), tema: byttTema,
+    lukk: !!valgt && lukkProsjekt,
+    lagreSom: !!valgt && (async () => { const r = await np().lagreSom(valgt!.id); if (r?.feil) alert(r.feil); }),
+    plan: !!valgt && (() => setFane("plan")), kortid: !!valgt && (() => setFane("kortid")),
+  });
+
   if (!np()) return <div className="start-side"><p>ViddePlanner må kjøre som skrivebordsprogram.</p></div>;
 
   if (valgt) return (
     <div className="np-skall">
       <div className="np-topp">
-        <button className="np-knapp" onClick={() => { setValgt(null); setFane("plan"); setSynkKlar(false); last(); }}>← Prosjekter</button>
+        <button className="np-knapp" onClick={lukkProsjekt}>← Prosjekter</button>
         <img src={logo} alt="" /><b>{valgt.navn}</b>
         <div className="np-faner">
           <button className={fane === "plan" ? "aktiv" : ""} onClick={() => setFane("plan")}>📐 Planlegger</button>
