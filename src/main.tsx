@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import { App } from "./App";
 import { startOversetter } from "./oversett";
+import "@fontsource-variable/ibm-plex-sans";
 import "./design.css";
 import "./styles.css";
 import "./tema.css";
