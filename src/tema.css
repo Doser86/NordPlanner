@@ -110,3 +110,35 @@ body { margin: 0; color: var(--text); font-family: Inter, system-ui, sans-serif;
 .mtn-konflikt-valg button { font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .mtn-konflikt-valg button small { color: var(--text-muted); font-size: 12px; }
 .mtn-konflikt-valg button.valgt { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+
+/* Stramt utseende: rolig bakgrunn, tette flater, små hjørner og flate knapper. Lastes sist og overstyrer glassdesignet i design.css. */
+:root, html[data-theme="dark"] {
+  --bakgrunn: #0d1220; --bg-card: #151b2c; --card-bg: #151b2c; --bg-sidebar: #111726; --input-bg: #0f1422;
+  --border: rgba(255, 255, 255, 0.10); --glass-kant: rgba(255, 255, 255, 0.10); --glass-lys: transparent;
+  --skygge: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="light"] {
+  --bakgrunn: #f3f5f9; --bg-card: #ffffff; --card-bg: #ffffff; --bg-sidebar: #ffffff; --input-bg: #ffffff;
+  --border: rgba(15, 27, 51, 0.13); --glass-kant: rgba(15, 27, 51, 0.13); --glass-lys: transparent;
+  --skygge: 0 1px 2px rgba(15, 27, 51, 0.06);
+}
+html body { background: var(--bakgrunn); }
+.card, .stat-card, .ov-kort, .ov-flis, .bo-flate, .bo-situasjon, .np-dialog, .update-banner, .start-kort, .np-topp, .sidebar, button.secondary {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.card, .stat-card, .ov-kort, .ov-flis, .bo-flate, .bo-situasjon { border-radius: 8px; box-shadow: var(--skygge); background-image: none; }
+.card .card { border-radius: 6px; }
+.np-dialog, .update-banner, .start-kort { border-radius: 8px; }
+input, select, textarea, .np-dialog input { border-radius: 6px; }
+button, .np-knapp, .np-faner button, .start-knapper button, .start-rad, .np-dialog-knapper button, .mtn-konflikt-valg button, .ub-actions .primary { border-radius: 6px; }
+.start-logo, .start header img { border-radius: 10px; }
+button:where(:not(.secondary):not(.danger):not(.sidebar-toggle):not([style*="background"]):not([style*="text-align: left"]):not([class*="-"])),
+button:where(:not(.secondary):not(.danger):not(.sidebar-toggle):not([style*="background"]):not([style*="text-align: left"]):not([class*="-"])):hover {
+  background: var(--knapp-fra); border: 1px solid var(--knapp-fra); box-shadow: none;
+}
+button.secondary, html:not([data-theme="light"]) button.secondary { background: var(--card-bg); border: 1px solid var(--border); box-shadow: none; }
+button.secondary:hover { background: var(--row-hover); }
+html .nav2 a, .sidebar-nav a { border-radius: 6px; }
+html .nav2 a.active, html .sidebar-nav a.active { background: var(--knapp-fra); border: 1px solid var(--knapp-fra); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html .nav2 a:not(.active):hover { background: var(--row-hover); box-shadow: none; }
+.ub-actions .primary { background: var(--knapp-fra); }
